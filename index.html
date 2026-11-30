@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blank Mind — AI that only knows your data</title>
+<style>
+:root{--bg:#1e1e1e;--side:#252526;--act:#333;--line:#3c3c3c;--text:#d4d4d4;--mute:#858585;--acc:#007acc;--q:#569cd6;--a:#ce9178;--tg:#dcdcaa;--cm:#6a9955;--bot:#2d2d30;--user:#0e639c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+a{color:#4fa8e8;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.btn{border:1px solid var(--line);background:var(--side);padding:4px 11px;border-radius:4px;font-size:13px;color:var(--text)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#home{align-items:center;justify-content:center;padding:24px}
+.hero{max-width:640px;width:100%}
+.hero h1{font-size:clamp(34px,8vw,56px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+.hero p{color:var(--mute);margin:0 0 28px;max-width:46ch;font-size:17px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{display:block;border:1px solid var(--line);background:var(--side);padding:18px;border-radius:6px;color:var(--text)}
+.card:hover{border-color:var(--acc)}
+.card b{display:block;font-size:17px;margin-bottom:4px}
+.card span{color:var(--mute)}
+.ws{flex:1;min-height:0;display:flex}
+.act{width:48px;background:var(--act);display:flex;flex-direction:column;align-items:center;padding-top:6px;flex:none}
+.act a{width:48px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.act a.on{color:#fff;box-shadow:inset 2px 0 #fff}
+.act a:hover{color:#fff}
+.act svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
+.side{width:240px;background:var(--side);padding:10px 12px;overflow:auto;flex:none;font-size:13px}
+.side h3{margin:12px 0 6px;font-size:11px;color:var(--mute);font-weight:600}
+.side h3:first-child{margin-top:2px}
+.file{display:block;padding:3px 8px;background:#37373d;border-radius:3px}
+.tag{border:1px solid var(--line);border-radius:4px;padding:8px;margin-bottom:8px;color:var(--mute);font-size:12px}
+.tag code{color:var(--tg)}
+.tag pre{margin:5px 0 0;white-space:pre-wrap;color:var(--text);font-size:11.5px}
+.edwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.tabs{display:flex;align-items:center;gap:8px;background:var(--side);font-size:13px;padding-right:8px}
+.tabs .tab{background:var(--bg);padding:8px 14px;border-top:1px solid var(--acc)}
+.tabs .sp,.sp{flex:1}
+.ed{flex:1;min-height:0;display:flex}
+#gut{width:68px;flex:none;overflow:hidden;text-align:right;padding:12px 10px 12px 0;color:var(--mute);font-size:13.5px;line-height:20px;white-space:pre;user-select:none}
+.code{position:relative;flex:1;min-width:0}
+#hl,#ta{position:absolute;inset:0;margin:0;padding:12px;border:0;font-size:13.5px;line-height:20px;white-space:pre;tab-size:2;font-variant-ligatures:none;letter-spacing:0}
+#hl{overflow:hidden;pointer-events:none;color:var(--text)}
+#ta{background:transparent;color:transparent;caret-color:#fff;outline:0;resize:none;overflow:auto}
+#ta::selection{background:#264f78;color:transparent}
+.q{color:var(--q)}.an{color:var(--a)}.tg{color:var(--tg)}.c{color:var(--cm)}.n{color:var(--mute)}
+.d{text-decoration:underline wavy #f14c4c;text-underline-offset:3px}
+.status{display:flex;gap:16px;padding:3px 12px;background:var(--acc);color:#fff;font-size:12px;flex-wrap:wrap}
+@media (max-width:760px){.side{display:none}}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--side)}
+.sub{font-size:12.5px;color:var(--mute)}
+#log{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.empty{margin:auto;color:var(--mute);text-align:center;max-width:32ch}
+.m{max-width:min(84%,560px);padding:9px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--user);color:#fff;border-bottom-right-radius:3px}
+.m.b{align-self:flex-start;background:var(--bot);border-bottom-left-radius:3px}
+.m.b.miss{color:#b9b9b9}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--acc);background:transparent;color:#4fa8e8;border-radius:999px;padding:3px 11px;font-size:13px}
+.chip:hover{background:#0e2a3f}
+.teach{display:flex;gap:6px;margin-top:8px}
+.teach input{flex:1;min-width:0}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin-right:4px;animation:bl 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots span{animation:none}}
+.send{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--side)}
+input{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:4px;padding:8px 10px;font:inherit}
+.send input{flex:1;min-width:0}
+body,input,button,textarea{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace}
+.hero{text-align:center}
+.hero h1{font-weight:500;letter-spacing:-.03em}
+.g{color:#4ec9b0}
+.hero p{margin:0 auto 36px;font-size:15px}
+.cards{grid-template-columns:1fr;max-width:640px;margin:0 auto}
+.card{text-align:left;padding:22px 20px;border-radius:4px}
+.card b{font-weight:400;font-size:21px;margin-bottom:6px}
+.card span{font-size:14px}
+.ic{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;display:block;margin-bottom:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#3c3c3c;font-size:14px}
+.topbar .ttl{color:var(--text)}
+#dl{display:flex;align-items:center;border-radius:4px;padding:6px 12px}
+#dl::before{content:"";width:15px;height:15px;margin-right:8px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 3v12m0 0l-4-4m4 4l4-4M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 3v12m0 0l-4-4m4 4l4-4M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
+.act .ghost{width:48px;height:46px;display:flex;align-items:center;justify-content:center;color:#6b6b6b}
+.tabs{background:var(--side);padding:0}
+.tabs .tab{display:flex;align-items:center;gap:8px;background:var(--bg);padding:11px 16px;border-top:2px solid var(--acc)}
+.fi{width:16px;height:16px;fill:none;stroke:#e8ab53;stroke-width:1.6}
+.hint{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute);line-height:1.6}
+.hint b{color:var(--tg);font-weight:400}
+.lnk{background:none;border:0;color:#3794ff;font-size:12px;padding:0;white-space:nowrap}
+#gut{width:88px;text-align:left;padding:12px 0 12px 6px}
+#gut .n{color:var(--mute)}
+#gut .q{color:#569cd6}
+#gut .an{color:#4ec9b0}
+#hl .q,#hl .an{color:var(--text)}
+#cl{position:absolute;left:0;right:0;height:20px;background:rgba(255,255,255,.06);pointer-events:none}
+.bar{background:#3c3c3c;font-size:14px}
+.m{border-radius:6px}
+.grp{display:flex;gap:8px;align-items:center}
+#add{font-size:20px;line-height:1;padding:4px 14px}
+.bar{flex-wrap:wrap}
+.bar .btn,.bar .sub{white-space:nowrap}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style>
+</head>
+<body>
+
+<section id="home" class="view">
+  <div class="hero">
+    <h1>blank<span class="g">mind</span></h1>
+    <p>An AI with no knowledge — it learns only from your data, and runs entirely on your device.</p>
+    <div class="cards">
+      <a class="card" href="#studio"><svg class="ic" style="color:#3794ff" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b>Data Studio</b><span>Write the questions and answers</span></a>
+      <a class="card" href="#chat"><svg class="ic" style="color:#4ec9b0" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><b>Talk to AI</b><span>Chat with what you taught it</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="studio" class="view">
+  <div class="topbar mono"><a href="#" class="ttl">blankmind — Data Studio</a><div class="grp"><button class="btn" id="add" aria-label="Add question and answer" title="Add question and answer">+</button><button class="btn pri" id="dl">Download data</button></div></div>
+  <div class="ws">
+    <nav class="act" aria-label="Views">
+      <a class="on" href="#studio" title="Data Studio" aria-label="Data Studio"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4"/></svg></a>
+      <span class="ghost" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></span><span class="ghost" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 5-12 3-12 7"/></svg></span><a href="#chat" title="Talk to AI" aria-label="Talk to AI"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
+      <a href="#" title="Home" aria-label="Home" style="margin-top:auto"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></a>
+    </nav>
+    <aside class="side">
+      <h3>EXPLORER</h3>
+      <span class="file mono">my-ai-data.sql</span>
+      <h3>SMART TAGS</h3>
+      <div class="tag"><code class="mono">{{remember}}</code> in an answer: the AI asks, then remembers the reply. The last word of the question is what it remembers.<pre class="mono">Q: What is my name?
+A: I don’t know your name, if you tell me I’ll remember it {{remember}}</pre></div>
+      <div class="tag"><code class="mono">{{name}}</code> in a question captures that part; in an answer it fills it in. Any word works: {{city}}, {{age}}.<pre class="mono">Q: I am {{name}}
+A: Hi there, nice to meet you {{name}}</pre></div>
+      <div class="tag">Questions start at the left edge and answers are indented. After a question, Enter gives you the indented answer row. Tap + to add another question or answer at your cursor. Write a list as <code class="mono">[Greetings]</code> … <code class="mono">[/Greetings]</code> and use it as <code class="mono">{{Greeting}}</code> in questions or answers. Put plain facts in a <code class="mono">[Facts]</code> block and the AI answers questions from them.</div>
+    </aside>
+    <div class="edwrap">
+      <div class="tabs mono"><span class="tab"><svg class="fi" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M9 12h6 M9 16h6"/></svg>my-ai-data.sql</span></div><div class="hint mono"><span>Tags: <b>{{remember}}</b> in an answer makes it remember the reply · <b>{{name}}</b> captures and fills a word</span><button class="lnk" id="ex">Load example</button></div>
+      <div class="ed"><div id="gut" class="mono">1</div><div class="code mono"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Question and answer data"></textarea></div></div>
+      <div class="status mono"><span id="iss">No issues</span><span class="sp"></span><span id="pc">0 pairs</span><span id="lc">1 lines</span><span>UTF-8</span><span>SQL</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="chat" class="view">
+  <div class="bar">
+    <a href="#" class="mono">blankmind chat</a>
+    <span class="sub" id="st">Loading AI model…</span>
+    <span class="sp"></span>
+    <button class="btn" id="pyb" style="display:none">Python AI: on</button><button class="btn" id="clr">Clear chat</button>
+    <a class="btn" href="#studio">Data Studio</a>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <div class="send"><input id="inp" placeholder="Ask something you taught it" autocomplete="off" aria-label="Message"><button class="btn pri" id="go">Send</button></div>
+</section>
+
+<script>
+(function(){
+var KEY="blankmind:data",MK="blankmind:vars";
+function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var $=function(s){return document.querySelector(s)};
+var data=ld(KEY,""),vars=ld(MK,{});if(typeof data!=="string")data="";
+function migrate(t){var rows=t.split("\n"),end=rows.length,i;for(i=0;i<rows.length;i++){if(/^\s+\S/.test(rows[i])||/^\s*\[[^\]]*\]\s*$/.test(rows[i])||/^\s*[QA]:/i.test(rows[i])){end=i;break}}
+  if(end>=2)for(i=1;i<end;i+=2)rows[i]="    "+rows[i].trim();return rows.join("\n")}
+if(!ld("blankmind:v",0)){data=migrate(data);sv("blankmind:v",2);sv(KEY,data)}if(!vars||typeof vars!=="object")vars={};
+var EXAMPLE="-- Enter adds the next Q: or A: for you. Lines starting with -- are notes.\nQ: Hello\nA: Hi there!\nA: Hey! What would you like to know?\n\nQ: What is your name?\nA: I’m Blank Mind, an AI that only knows what you teach me.\n\nQ: What is my name?\nA: I don’t know your name, if you tell me I’ll remember it {{remember}}\n\nQ: I am {{name}}\nA: Hi there, nice to meet you {{name}}\n\nQ: Where do I live?\nA: I don’t know where you live, tell me {{remember}}\n";
+var TAG=/\{\{\s*(\w+)\s*\}\}/g;
+
+EXAMPLE=["Hello","Hi there!","","What is your name?","I’m Blank Mind, an AI that only knows what you teach me.","","What is my name?","I don’t know your name, if you tell me I’ll remember it {{remember}}","","I am {{name}}","Hi there, nice to meet you {{name}}","","Where do I live?","I don’t know where you live, tell me {{remember}}"].filter(Boolean).map(function(t,i){return i%2?"    "+t:t}).join("\n");
+EXAMPLE=["[Facts]","Nepal is a country in South Asia.","Its capital is Kathmandu.","Nepal has eight of the world’s fourteen highest mountains.","[/Facts]","[Greetings]","Hello","Hi","Hey","Hey there","[/Greetings]","{{Greeting}}","    {{Greeting}}! What would you like to know?","What is your name?","    I’m Blank Mind, an AI that only knows what you teach me.","What is my name?","    I don’t know your name, if you tell me I’ll remember it {{remember}}","I am {{name}}","My name is {{name}}","    {{Greeting}} {{name}}, nice to meet you.","Where do I live?","    I don’t know where you live, tell me {{remember}}"].join("\n");
+/* parsing: Q:/A: lines, or numbered "1| text" lines (odd = question, even = answer) */
+function lab(lines){var out=[],last="A",num=0,m;lines.forEach(function(raw){var r,b=raw;
+  if(!raw.trim()){out.push({r:"",d:last==="Q"?"A":"Q"});return}
+  if(/^\s*(--|#)/.test(raw)){out.push({r:"c"});return}
+  if(m=raw.match(/^\s*Q:\s*(.*)$/i)){r="Q";b=m[1]}else if(m=raw.match(/^\s*A:\s*(.*)$/i)){r="A";b=m[1]}else if(m=raw.match(/^\s*\d+\|\s*(.*)$/)){num++;r=num%2?"Q":"A";b=m[1]}else r=last==="Q"?"A":"Q";
+  last=r;out.push({r:r,b:b.trim()})});return out}
+function lab(lines){return lines.map(function(raw,j){return{r:j%2?"A":"Q",b:raw.replace(/^\s*(?:[QA]:|\d+\|)\s*/i,"").trim()}})}
+function parse(txt){
+  var out=[],cur=null,L=lab(txt.split("\n"));
+  L.forEach(function(x){if(x.r==="Q"){cur={q:x.b,a:[]};out.push(cur)}else if(x.r==="A"&&cur){cur.a.push(x.b)}});
+  return out.filter(function(p){return p.q&&p.a.some(Boolean)});
+}
+
+function lk(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"").replace(/s$/,"")}
+function lab(lines){var out=[],inb=false;lines.forEach(function(raw){var t=raw.trim(),m;
+  if(inb){if(/^\[\/[^\]]*\]$/.test(t)){inb=false;out.push({r:"b",e:1,b:t})}else out.push({r:"b",b:t,item:1});return}
+  if(m=t.match(/^\[([^\]\/][^\]]*)\]$/)){inb=true;out.push({r:"b",h:m[1].trim(),b:t});return}
+  if(m=raw.match(/^\s*([QA]):\s*(.*)$/i)){out.push({r:m[1].toUpperCase(),b:m[2].trim()});return}
+  out.push({r:/^\s/.test(raw)?"A":"Q",b:t})});return out}
+function getLists(txt){var out={},cur=null;lab(txt.split("\n")).forEach(function(x){if(x.h){cur=lk(x.h);out[cur]=[]}else if(x.e){cur=null}else if(x.item&&cur&&x.b){out[cur].push(x.b)}});return out}
+function parse(txt){var groups=[],g=null,out=[];lab(txt.split("\n")).forEach(function(x){
+  if(x.r==="Q"){if(!g||g.a.length){g={q:[],a:[]};groups.push(g)}if(x.b)g.q.push(x.b)}
+  else if(x.r==="A"&&g&&x.b){g.a.push(x.b)}});
+  groups.forEach(function(g){if(g.a.length)g.q.forEach(function(q){out.push({q:q,a:g.a})})});return out}
+/* matching engine */
+var STOP={};"a an the is are am was were be to of and or in on at for it its do does did what who how can could please tell about this that with".split(" ").forEach(function(w){STOP[w]=1});
+var PR={my:1,your:1,me:1,you:1,i:1,we:1};
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+function stem(w){return w.length>4?w.replace(/(ing|ed|es|s)$/,""):w}
+function toks(s){return norm(s).split(" ").filter(Boolean).map(stem)}
+function prn(s){return norm(s).split(" ").filter(function(w){return PR[w]}).sort().join(",")}
+function lev(a,b){var p=[],i,j,c,t,pr;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){pr=p[0];p[0]=i;for(j=1;j<=b.length;j++){t=p[j];c=a[i-1]===b[j-1]?0:1;p[j]=Math.min(p[j]+1,p[j-1]+1,pr+c);pr=t}}return p[b.length]}
+function tri(s){s=" "+s+" ";var o={},n=0;for(var i=0;i<s.length-2;i++){var g=s.substr(i,3);o[g]=(o[g]||0)+1;n++}return{g:o,n:n}}
+function dice(a,b){if(!a.n||!b.n)return 0;var x=0;for(var g in a.g)if(b.g[g])x+=Math.min(a.g[g],b.g[g]);return 2*x/(a.n+b.n)}
+function sim(a,b){if(a===b)return 1;if(Math.min(a.length,b.length)<4)return 0;var s=1-lev(a,b)/Math.max(a.length,b.length);return s>=.7?s:0}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function cap(s){return s.replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}
+
+var pairs=[],lists={},facts=[],fdf={},idf={},pending=null,lastQ="";
+function build(){
+  pairs=parse(data);lists=getLists(data);idf={};var df={};
+  facts=[];fdf={};Object.keys(lists).forEach(function(k){if(k.indexOf("fact")>-1)lists[k].forEach(function(it){(it.match(/[^.!?]+[.!?]*/g)||[]).forEach(function(s){s=s.trim();if(s.length>2)facts.push({s:s,t:toks(s)})})})});
+  facts.forEach(function(f){var sn={};f.t.forEach(function(w){if(!sn[w]){sn[w]=1;fdf[w]=(fdf[w]||0)+1}})});
+  pairs.forEach(function(p){
+    var names=[],q2=p.q.replace(TAG,function(m,k){k=k.toLowerCase();if(k==="remember")return "";names.push(k);return " zzcap "});
+    p.names=names;p.id=norm(p.q.replace(TAG," "));p.t=toks(names.length?"":p.q);p.tri=tri(norm(p.q));p.pr=prn(p.q);p.re=null;
+    p.rem=p.a.some(function(a){return /\{\{\s*remember\s*\}\}/i.test(a)});
+    var nq=norm(p.q.replace(TAG,""));p.key=nq.split(" ").pop()||"it";p.fb=names.length>0&&!norm(q2).replace(/zzcap/g,"").trim()&&!names.some(function(k){return lists[lk(k)]});
+    if(names.length){try{var ps=norm(q2).split("zzcap").map(esc),rx=ps[0];names.forEach(function(k,j){var Ls=lists[lk(k)];rx+=(Ls&&Ls.length?"("+Ls.map(function(s){return esc(norm(s))}).sort(function(a,b){return b.length-a.length}).join("|")+")":"(.+?)")+ps[j+1]});p.re=new RegExp("^"+rx+"$")}catch(e){}}
+    var seen={};p.t.forEach(function(w){if(!seen[w]){seen[w]=1;df[w]=(df[w]||0)+1}});
+  });
+  for(var w in df)idf[w]=Math.log(1+pairs.length/(1+df[w]))+.2;
+}
+function wt(w){return (STOP[w]?.3:1)*(idf[w]||Math.log(1+pairs.length)+.2)}
+var QW={why:1,what:1,when:1,where:1,who:1,which:1,whom:1,whose:1,how:1,famous:1,known:1,tell:1,explain:1,describe:1,give:1,say:1,many:1,much:1,have:1,has:1,tall:1,old:1,long:1,far:1,big:1};
+var KT={where:/\b(in|at|near|located|between|north|south|east|west|asia|europe|africa|america|region|continent|country|city)\b/i,when:/\b(\d{3,4}|century|year|born|founded|established|date)\b/i,num:/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|fifty|hundred|thousand|million|billion)\b/i,who:/\b(founder|founded|created|invented|president|king|queen|minister|leader|author|wrote|built|named)\b/i};
+function fw(w){return Math.log(1+facts.length/(1+(fdf[w]||0)))+.2}
+function ask(input){
+  if(!facts.length)return null;
+  var q=norm(input),kind=/^where\b/.test(q)?"where":/^when\b/.test(q)?"when":/^how (many|much|tall|high|old|long|far|big)\b/.test(q)?"num":/^who\b/.test(q)?"who":/\b(why|famous|known|tell|describe|about|explain|overview)\b/.test(q)?"broad":"";
+  var It=norm(input).split(" ").filter(function(w){return w&&!STOP[w]&&!QW[w]}).map(stem),tot=0;
+  if(!It.length)return null;
+  It.forEach(function(w){tot+=fw(w)});
+  var sc=facts.map(function(f){var s=0;It.forEach(function(w){s+=fw(w)*best(w,f.t)});var b=s/tot;return{f:f,b:b,s:b+(b>=.4&&kind&&KT[kind]&&KT[kind].test(f.s)?.5:0)}}).filter(function(x){return x.b>=.4}).sort(function(a,b){return b.s-a.s});
+  if(!sc.length)return null;
+  var mx=(kind===""||kind==="broad")?3:1;
+  var top=sc.filter(function(x,i){return i<mx&&x.s>=sc[0].s*.6});
+  top.sort(function(a,b){return facts.indexOf(a.f)-facts.indexOf(b.f)});
+  return top.map(function(x){return x.f.s}).join(" ");
+}
+function best(w,arr){var m=0;for(var i=0;i<arr.length;i++){var s=sim(w,arr[i]);if(s>m)m=s}return m}
+function score(It,tin,p,pin){
+  if(!It.length||!p.t.length)return 0;
+  var rn=0,rd=0,pn=0,pd=0,w;
+  p.t.forEach(function(q){w=wt(q);rd+=w;rn+=w*best(q,It)});
+  It.forEach(function(i){w=wt(i);pd+=w;pn+=w*best(i,p.t)});
+  var R=rn/rd,P=pn/pd,F=(P+R)?2*P*R/(P+R):0,s=.7*F+.3*dice(tin,p.tri);
+  return p.pr===pin?s:s*.6;
+}
+function fill(t){return t.replace(TAG,function(m,k){k=k.toLowerCase();if(k==="remember")return "";var Ls=lists[lk(k)];if(Ls&&Ls.length)return Ls[Math.floor(Math.random()*Ls.length)];return vars[k]||(k==="name"?"friend":"")})}
+function pick(p){
+  if(p.rem&&vars[p.key])return{t:"Your "+p.key+" is "+vars[p.key]+"."};
+  var a=p.a[Math.floor(Math.random()*p.a.length)];
+  if(/\{\{\s*remember\s*\}\}/i.test(a)){pending=p}
+  return{t:fill(a.replace(/\s*\{\{\s*remember\s*\}\}/gi,""))};
+}
+function extract(key,input){
+  var n=norm(input);
+  for(var i=0;i<pairs.length;i++){var p=pairs[i],ix=p.re?p.names.indexOf(key):-1;
+    if(ix>-1){var m=n.match(p.re);if(m)return cap(m[1+ix].trim())}}
+  var v=input.trim().replace(/[.!?]+$/,"").replace(/^(?:i am from|i am in|i am|i'm from|i’m from|i'm|i’m|im|my [a-z]+ is|it is|it's|it’s|its|call me|this is|i live in|from|in)\s+/i,"");
+  return key==="name"?cap(v):v;
+}
+function reply(input){
+  var n=norm(input);
+  if(pending){
+    if(/\?\s*$/.test(input.trim())){pending=null}
+    else{var p0=pending,v=extract(p0.key,input);pending=null;vars[p0.key]=v;sv(MK,vars);return{t:"Got it! I’ll remember your "+p0.key+" is "+v+"."}}
+  }
+  if(!n)return{t:"Say something and I’ll try to match it to what you taught me.",miss:1};
+  var i,p,m,ix;
+  for(i=0;i<pairs.length;i++){p=pairs[i];if(!p.re&&p.id===n)return pick(p)}
+  for(i=0;i<pairs.length;i++){p=pairs[i];if(p.re&&!p.fb&&(m=n.match(p.re))){p.names.forEach(function(k,j){if(!lists[lk(k)])vars[k]=cap(m[j+1].trim())});sv(MK,vars);return pick(p)}}
+  var It=toks(input),tin=tri(n),pin=prn(input),sc=[];
+  pairs.forEach(function(p){if(!p.re)sc.push({p:p,s:score(It,tin,p,pin)})});
+  sc.sort(function(a,b){return b.s-a.s});
+  if(sc.length&&sc[0].s>=.6)return pick(sc[0].p);
+  var fa=ask(input);if(fa)return{t:fa};
+  for(i=0;i<pairs.length;i++){p=pairs[i];if(p.fb){var k0=p.names[0],old=vars[k0];vars[k0]=cap(input.trim());var rr=pick(p);if(old===undefined)delete vars[k0];else vars[k0]=old;return rr}}
+  var near=sc.filter(function(x){return x.s>=.3}).slice(0,3);
+  if(near.length)return{t:"I’m not sure I understood. Did you mean one of these?",miss:1,teach:1,sug:near.map(function(x){return x.p.q})};
+  return{t:pairs.length?"I don’t know that yet. I only know what you taught me.":"I have nothing to say yet. Add some questions and answers in Data Studio first.",miss:1,teach:pairs.length?1:0};
+}
+
+/* studio */
+var ta=$("#ta"),gut=$("#gut"),hl=$("#hl");
+function h(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function tags(s){return h(s).replace(/\{\{[^}]*\}\}/g,'<span class="tg">$&</span>')}
+function stat(){
+  var lines=ta.value.split("\n"),L=lab(lines),seen={},dup=0;
+  L.forEach(function(x){if(x.r==="Q"){var k=norm(x.b);if(k)seen[k]=(seen[k]||0)+1}});
+  for(var k in seen)if(seen[k]>1)dup+=seen[k]-1;
+  hl.innerHTML=lines.map(function(l,j){var x=L[j];
+    if(x.r==="b")return x.h||x.e?'<span class="tg">'+h(l)+'</span>':h(l);
+    if(!l.trim())return (x.r==="A"?"    ":"")+'<span class="c">// '+(x.r==="Q"?"question":"answer")+'</span>';
+    if(x.r==="Q")return '<span class="q">'+(seen[norm(x.b)]>1?'<span class="d">'+tags(l)+'</span>':tags(l))+'</span>';
+    if(x.r==="A")return '<span class="an">'+tags(l)+'</span>';
+    return h(l)}).join("\n")+"\n ";
+  gut.innerHTML=lines.map(function(l,j){var x=L[j],r=x.r||x.d,ok=r==="Q"||r==="A",n=x.r==="b"?"   ":("   "+(j+1)).slice(-3);return '<span class="n">'+n+' | </span>'+(ok?'<span class="'+(r==="Q"?"q":"an")+'">'+r+':</span>':'  ')}).join("\n");
+  var c=parse(ta.value).length;
+  $("#pc").textContent=c+" pair"+(c===1?"":"s");
+  $("#lc").textContent=lines.length+" lines";
+  $("#iss").textContent=dup?"⚠ "+dup+" duplicate question"+(dup>1?"s":""):"No issues";
+  sync();
+}
+function cur(){}
+function sync(){gut.scrollTop=ta.scrollTop;hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;cur()}
+var tm;
+function commit(){data=ta.value;stat();clearTimeout(tm);tm=setTimeout(function(){sv(KEY,data)},200)}
+ta.addEventListener("input",commit);
+ta.addEventListener("scroll",sync);
+["keyup","click","focus"].forEach(function(t){ta.addEventListener(t,cur)});
+ta.addEventListener("keydown",function(e){
+  var s=ta.selectionStart,v=ta.value,ls=v.lastIndexOf("\n",s-1)+1,line=v.slice(ls,s),m=line.match(/^\s*([QA]):/i);
+  if(e.key==="Tab"){e.preventDefault();ta.setRangeText("  ",s,ta.selectionEnd,"end");commit()}
+});
+ta.value=data;stat();
+ta.addEventListener("beforeinput",function(e){if(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph"){var s=ta.selectionStart;if(lab(ta.value.split("\n"))[ta.value.slice(0,s).split("\n").length-1].r==="Q"){e.preventDefault();ta.setRangeText("\n    ",s,ta.selectionEnd,"end");commit()}}});
+$("#add").onclick=function(){var v=ta.value,rows=v.split("\n");
+  if(!v.trim()){ta.value="\n    ";commit();ta.focus();ta.setSelectionRange(0,0);return}
+  var s=Math.min(ta.selectionStart,v.length),r=v.slice(0,s).split("\n").length-1,ins=lab(rows)[r].r==="A"?"    ":"";
+  rows.splice(r+1,0,ins);ta.value=rows.join("\n");commit();
+  var pos=rows.slice(0,r+1).join("\n").length+1+ins.length;ta.focus();ta.setSelectionRange(pos,pos)};
+var exArm=0;
+$("#ex").onclick=function(){var b=$("#ex");
+  if(parse(ta.value).length&&!exArm){exArm=1;b.textContent="Replace? Click again";setTimeout(function(){exArm=0;b.textContent="Load example"},2500);return}
+  exArm=0;b.textContent="Load example";ta.value=EXAMPLE;commit()};
+function sql(){
+  var rows=[],id=0;
+  parse(ta.value).forEach(function(p){p.a.forEach(function(a){if(a){id++;rows.push("("+id+", '"+p.q.replace(/'/g,"''")+"', '"+a.replace(/'/g,"''")+"')")}})});
+  return "CREATE TABLE IF NOT EXISTS qa_pairs (\n  id INTEGER PRIMARY KEY,\n  question TEXT NOT NULL,\n  answer TEXT NOT NULL\n);\n\n"+(rows.length?"INSERT INTO qa_pairs (id, question, answer) VALUES\n"+rows.join(",\n")+";\n":"")+factsql()}
+function factsql(){var fr=[],n=0,L=getLists(ta.value);Object.keys(L).forEach(function(k){L[k].forEach(function(t){n++;fr.push("("+n+", '"+k.replace(/'/g,"''")+"', '"+t.replace(/'/g,"''")+"')")})});return fr.length?"\nCREATE TABLE IF NOT EXISTS lists (\n  id INTEGER PRIMARY KEY,\n  list_name TEXT NOT NULL,\n  item TEXT NOT NULL\n);\n\nINSERT INTO lists (id, list_name, item) VALUES\n"+fr.join(",\n")+";\n":""}
+$("#dl").onclick=function(){
+  var b=$("#dl"),text=sql();function done(m){b.textContent=m;setTimeout(function(){b.textContent="Download data"},2200)}
+  function copy(){try{navigator.clipboard.writeText(text).then(function(){done("SQL copied")},function(){done("Couldn’t save")})}catch(e){done("Couldn’t save")}}
+  try{window.claude.use("downloads").then(function(d){
+    if(!d){copy();return}
+    d.save({filename:"my-ai-data.sql.txt",data:new Blob([text],{type:"text/plain"})}).then(function(){done("Saved")},function(err){if(err&&err.code==="declined")done("Cancelled");else copy()});
+  },copy)}catch(e){copy()}
+};
+
+/* chat */
+var log=$("#log"),inp=$("#inp");
+function empty(){log.innerHTML="";var d=document.createElement("div");d.className="empty";d.textContent="Ask something you taught it.";log.appendChild(d)}
+function add(cls,text){var e=log.querySelector(".empty");if(e)e.remove();var d=document.createElement("div");d.className="m "+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function learn(q,a){
+  var k=norm(q);if(parse(data).some(function(p){return norm(p.q)===k}))return"That question already exists. Edit it in Data Studio.";
+  var rows=data.split("\n");while(rows.length&&!rows[rows.length-1].trim())rows.pop();rows.push(q.replace(/\n/g," "),"    "+a.replace(/\n/g," "));data=rows.join("\n");
+  sv(KEY,data);ta.value=data;stat();build();return"Learned it. Ask me again.";
+}
+function teachUI(box,q){
+  var b=document.createElement("button");b.className="chip";b.textContent="Teach it";
+  b.onclick=function(){
+    b.remove();var w=document.createElement("div");w.className="teach";
+    var i=document.createElement("input");i.placeholder="Type the right answer";i.setAttribute("aria-label","Answer to teach");
+    var s=document.createElement("button");s.className="btn pri";s.textContent="Save";
+    function go(){var a=i.value.trim();if(!a)return;w.remove();add("b",learn(q,a))}
+    s.onclick=go;i.addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+    w.appendChild(i);w.appendChild(s);box.appendChild(w);i.focus();
+  };
+  var c=box.querySelector(".chips");if(!c){c=document.createElement("div");c.className="chips";box.appendChild(c)}c.appendChild(b);
+}
+function send(text){
+  text=(text||inp.value).trim();if(!text)return;inp.value="";add("u",text);
+  var dots=add("b","");dots.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+  ask2(text,function(r){
+    dots.textContent=r.t;if(r.miss)dots.classList.add("miss");
+    if(r.sug){var c=document.createElement("div");c.className="chips";r.sug.forEach(function(s){var b=document.createElement("button");b.className="chip";b.textContent=s;b.onclick=function(){send(s)};c.appendChild(b)});dots.appendChild(c)}
+    if(r.teach)teachUI(dots,text);
+    log.scrollTop=log.scrollHeight;
+  });
+}
+var py={on:true,ok:false,pend:null};
+function pyLabel(){$("#pyb").textContent="Python AI: "+(py.on?"on":"off")}
+function ask2(text,cb){
+  function local(note){var r;try{r=reply(text)}catch(e){r={t:"Something went wrong. Try again.",miss:1}}if(note)r.t+=note;cb(r)}
+  if(!py.ok||!py.on){setTimeout(local,260);return}
+  fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:data,message:text,vars:vars,pending:py.pend})})
+    .then(function(x){if(!x.ok)throw 0;return x.json()})
+    .then(function(j){vars=j.vars||vars;sv(MK,vars);py.pend=j.pending||null;cb(j.reply==null?{t:"I don’t know that yet. I only know what you taught me.",miss:1,teach:1}:{t:j.reply})},
+      function(){local("\n(Python server not reachable, used the built-in matcher.)")});
+}
+$("#pyb").onclick=function(){py.on=!py.on;sv("blankmind:py",py.on);py.pend=null;pyLabel()};
+try{fetch("/api/health").then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.ok){py.ok=true;py.on=ld("blankmind:py",true)!==false;$("#pyb").style.display="";pyLabel()}}).catch(function(){})}catch(e){}
+$("#go").onclick=function(){send()};
+inp.addEventListener("keydown",function(e){if(e.key==="Enter")send()});
+$("#clr").onclick=function(){pending=null;empty()};
+function openChat(){
+  var st=$("#st");st.textContent="Loading AI model…";
+  setTimeout(function(){build();st.textContent=pairs.length+" pair"+(pairs.length===1?"":"s")+" learned"},300);
+  if(!log.children.length)empty();
+}
+
+function route(){
+  var hh=location.hash.slice(1);if(hh!=="studio"&&hh!=="chat")hh="home";
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===hh)});
+  if(hh==="chat"){openChat();setTimeout(function(){inp.focus()},50)}
+  if(hh==="studio"){ta.value=data;stat()}
+}
+window.addEventListener("hashchange",route);route();
+})();
+</script>
+</body>
+</html>
