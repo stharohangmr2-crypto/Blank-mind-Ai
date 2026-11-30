@@ -1,0 +1,7 @@
+sentence-transformers
+transformers
+torch
+scikit-learn
+numpy
+fastapi
+uvicorn
