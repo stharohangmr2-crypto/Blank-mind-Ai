@@ -40,7 +40,8 @@ def health():
 def chat(c: Chat):
     with lock:
         reply, vars_, pending = brain.chat(c.message, c.data, c.vars, c.pending)
-    return {"reply": reply, "vars": vars_, "pending": pending}
+        evidence = list(brain.last_evidence)
+    return {"reply": reply, "vars": vars_, "pending": pending, "evidence": evidence}
 
 
 @app.get("/")

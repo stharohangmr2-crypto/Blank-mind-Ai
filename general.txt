@@ -1,0 +1,15 @@
+[Greetings]
+Hello
+Hi
+Hey
+Hey there
+[/Greetings]
+{{Greeting}}
+    {{Greeting}}! What would you like to know?
+What is your name?
+    I’m Blank Mind, an AI that only knows what you teach me.
+What is my name?
+    I don’t know your name, if you tell me I’ll remember it {{remember}}
+I am {{name}}
+My name is {{name}}
+    {{Greeting}} {{name}}, nice to meet you.

@@ -1,0 +1,7 @@
+[Facts]
+Nepal is a country in South Asia.
+Kathmandu is the capital of Nepal.
+Kathmandu is located in Bagmati Province.
+Bagmati Province is in Nepal.
+Nepal has eight of the world’s fourteen highest mountains.
+[/Facts]

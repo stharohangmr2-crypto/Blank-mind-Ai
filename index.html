@@ -241,10 +241,11 @@ function ask(input){
   var q=norm(input),kind=/^where\b/.test(q)?"where":/^when\b/.test(q)?"when":/^how (many|much|tall|high|old|long|far|big)\b/.test(q)?"num":/^who\b/.test(q)?"who":/\b(why|famous|known|tell|describe|about|explain|overview)\b/.test(q)?"broad":"";
   var It=norm(input).split(" ").filter(function(w){return w&&!STOP[w]&&!QW[w]}).map(stem),tot=0;
   if(!It.length)return null;
+  if(kind===""&&It.length===1)kind="broad";
   It.forEach(function(w){tot+=fw(w)});
-  var sc=facts.map(function(f){var s=0;It.forEach(function(w){s+=fw(w)*best(w,f.t)});var b=s/tot;return{f:f,b:b,s:b+(b>=.4&&kind&&KT[kind]&&KT[kind].test(f.s)?.5:0)}}).filter(function(x){return x.b>=.4}).sort(function(a,b){return b.s-a.s});
+  var sc=facts.map(function(f){var s=0;It.forEach(function(w){s+=fw(w)*best(w,f.t)});var b=s/tot;return{f:f,b:b,s:b+(b>=.4&&kind&&KT[kind]&&KT[kind].test(f.s)?.5:0)}}).filter(function(x){return x.b>=.4}).sort(function(a,b){return b.s-a.s||facts.indexOf(b.f)-facts.indexOf(a.f)});
   if(!sc.length)return null;
-  var mx=(kind===""||kind==="broad")?3:1;
+  var mx=kind==="broad"?3:1;
   var top=sc.filter(function(x,i){return i<mx&&x.s>=sc[0].s*.6});
   top.sort(function(a,b){return facts.indexOf(a.f)-facts.indexOf(b.f)});
   return top.map(function(x){return x.f.s}).join(" ");
